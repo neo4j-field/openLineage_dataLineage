@@ -16,7 +16,7 @@ OPENLINEAGE_DLQ_TOPIC=${OPENLINEAGE_DLQ_TOPIC:-openlineage.events.dlq}
 PARTITIONS=${PARTITIONS:-6}
 REPLICATION_FACTOR=${REPLICATION_FACTOR:-3}
 MIN_INSYNC_REPLICAS=${MIN_INSYNC_REPLICAS:-2}
-# Retention decides how far back the graph can be rebuilt by replaying the topic (docs/operations.md).
+# Retention decides how far back the graph can be rebuilt by replaying the topic (docs/7-operations.md).
 RETENTION_MS=${RETENTION_MS:-7776000000}          # 90 days
 DLQ_RETENTION_MS=${DLQ_RETENTION_MS:-2592000000}  # 30 days
 

@@ -187,7 +187,7 @@ Keep `lineagetest` for testing future changes, or drop it as an admin:
 ## 5.8 Switch the producers on
 
 Point each producer at `openlineage.events` ([step 4](4-producers.md)). Watch the production
-connector's lag and DLQ for the first runs ([operations](operations.md#monitoring)), and look for
+connector's lag and DLQ for the first runs ([operations](7-operations.md#monitoring)), and look for
 tables that should connect but do not: two spellings of one data source need a
 [namespace alias](2-neo4j.md#23-namespace-aliases-optional).
 

@@ -96,3 +96,5 @@ Desktop connects over Bolt, so your machine must reach port 7687.
 * [gds-impact-analysis.md](gds-impact-analysis.md): blast radius, criticality, bottlenecks, single
   points of failure, rebuild order after an incident
 * [data-model.md](data-model.md): what every node, relationship and property means
+
+Next: [step 7, operate the pipeline](7-operations.md).

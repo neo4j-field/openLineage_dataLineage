@@ -1,7 +1,7 @@
-# Operating the pipeline
+# Step 7: Operate the pipeline
 
 How to run the pipeline once it is set up: scaling, errors, monitoring, replays, retention,
-upgrades.
+backups, upgrades.
 
 ```mermaid
 flowchart LR

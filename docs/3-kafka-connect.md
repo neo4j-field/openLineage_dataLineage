@@ -98,7 +98,7 @@ python kafka-connect/register_connector.py
 | `NEO4J_URI` | (required) | |
 | `NEO4J_DATABASE` | `lineage` | |
 | `NEO4J_USERNAME_CONFIG` / `NEO4J_PASSWORD_CONFIG` | `${env:NEO4J_USER}` / `${env:NEO4J_PASSWORD}` | config-provider references ([3.3](#33-the-neo4j-password)) |
-| `TASKS_MAX` | 1 | see [operations](operations.md#throughput-and-scaling) |
+| `TASKS_MAX` | 1 | see [operations](7-operations.md#throughput-and-scaling) |
 | `BATCH_SIZE` | 200 | events per Neo4j transaction |
 | `DLQ_REPLICATION_FACTOR` | 3 | |
 
@@ -144,7 +144,7 @@ The settings it produces, without the embedded Cypher:
 What the error settings mean: a record that is not valid JSON goes to the DLQ and the connector
 carries on. Transient Neo4j errors (a cluster leader switch, a deadlock) are retried. Any other
 Neo4j error stops the task, so no event is skipped silently
-([operations](operations.md#errors-and-the-dead-letter-queue)).
+([operations](7-operations.md#errors-and-the-dead-letter-queue)).
 `errors.log.include.messages=false` keeps event content (SQL, schemas) out of the Connect logs.
 
 ## Check

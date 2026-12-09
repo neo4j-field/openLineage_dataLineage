@@ -130,4 +130,4 @@ The sink implements the diagram with two small differences:
 * Then add a case to `tests/test_sink.py`, run the tests against `lineagetest`
   ([step 5.6](5-verify.md#56-run-the-test-suite)), re-register the connector with
   `register_connector.py`, and rebuild the existing graph with `scripts/replay.sh` if past events
-  should be re-read ([operations](operations.md#replays-and-changes-to-the-sink)).
+  should be re-read ([operations](7-operations.md#replays-and-changes-to-the-sink)).

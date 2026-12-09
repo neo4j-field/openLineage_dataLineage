@@ -64,7 +64,7 @@ def connector_config() -> dict[str, str]:
         "connector.class": "org.neo4j.connectors.kafka.sink.Neo4jConnector",
         "topics": TOPIC,
         # Events are keyed by job, so tasks.max can go up to the topic's partition count
-        # (docs/operations.md, "Throughput and scaling").
+        # (docs/7-operations.md, "Throughput and scaling").
         "tasks.max": os.environ.get("TASKS_MAX", "1"),
         # ---- Neo4j connection. Secrets are config-provider references, resolved by the workers.
         "neo4j.uri": uri,

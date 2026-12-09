@@ -82,7 +82,7 @@ The rows in the file are examples that match the [sample events](../sample-event
 with your own. You usually find the need for an alias after the first producers are connected: the
 [lineage islands](gds-impact-analysis.md#8-lineage-islands-weakly-connected-components) query, or
 listing `Table.namespace` per platform, shows the same database under two names. Aliases apply to
-events that arrive afterwards. [Replay the topic](operations.md#replays-and-changes-to-the-sink)
+events that arrive afterwards. [Replay the topic](7-operations.md#replays-and-changes-to-the-sink)
 to apply them to past events.
 
 One case needs no alias. dbt names Redshift tables after the cluster endpoint, and the sink

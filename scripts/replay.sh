@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the lineage graph from the OpenLineage topic (docs/operations.md, "Replays").
+# Rebuild the lineage graph from the OpenLineage topic (docs/7-operations.md, "Replays").
 #
 #   CONNECT_URL=https://connect.internal:8083 NEO4J_URI=neo4j+s://neo4j.internal:7687 \
 #   NEO4J_DATABASE=lineage NEO4J_USER=<user> NEO4J_PASSWORD=<password> ./scripts/replay.sh

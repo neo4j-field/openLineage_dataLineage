@@ -27,10 +27,10 @@ export KAFKA_TOPICS=/opt/kafka/bin/kafka-topics.sh   # if kafka-topics.sh is not
 
 | Setting | Default | Why |
 |---|---|---|
-| partitions | 6 | Producers key events by job, so one partition keeps a job's events in order. More partitions only help if you run more connector tasks ([operations](operations.md#throughput-and-scaling)) |
+| partitions | 6 | Producers key events by job, so one partition keeps a job's events in order. More partitions only help if you run more connector tasks ([operations](7-operations.md#throughput-and-scaling)) |
 | replication factor / `min.insync.replicas` | 3 / 2 | the usual durability settings. Producers send with `acks=all` |
 | `max.message.bytes` | 5 MB | Events with full SQL, schemas and column lineage can be larger than Kafka's 1 MB default. Keep the same limit in the producers and the Connect consumer |
-| `retention.ms` | 90 days | How far back you can rebuild the graph by replaying the topic ([operations](operations.md#replays-and-changes-to-the-sink)). Use `-1` (keep forever) or archive the topic if you need more |
+| `retention.ms` | 90 days | How far back you can rebuild the graph by replaying the topic ([operations](7-operations.md#replays-and-changes-to-the-sink)). Use `-1` (keep forever) or archive the topic if you need more |
 | DLQ retention | 30 days | Long enough to investigate bad records |
 
 Every value can be overridden with the environment variable of the same name (`PARTITIONS`,

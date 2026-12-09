@@ -42,11 +42,7 @@ result.
 | 4 | [Producers: Airflow, dbt, Spark, Python jobs](docs/4-producers.md) |
 | 5 | [Verify: send sample events end to end, run the tests](docs/5-verify.md) |
 | 6 | [Query: the Enterprise Studio Query workbench](docs/6-query-tools.md) |
-
-Then:
-* [operations.md](docs/operations.md): monitoring, errors and the DLQ, replays, retention, upgrades
-* [Limitations](#limitations), at the end of this page: what is not captured, and how to work
-  around it
+| 7 | [Operate: monitoring, errors and the DLQ, replays, retention, backups, upgrades](docs/7-operations.md) |
 
 **You need:**
 
@@ -87,38 +83,36 @@ order: a late START never overwrites a COMPLETE. It needs no APOC.
 
 ## Querying
 
-Everything upstream and downstream of a table, at any distance:
+The repository comes with two sets of ready-to-run Cypher queries.
 
-```cypher
-WITH 'redshift://bank-dw.ap-southeast-1:5439' AS ns, 'dw.raw.card_txn_daily' AS name
-MATCH (t:Table {namespace: ns, name: name})
-CALL (t) {
-  MATCH p = SHORTEST 1 (up:Table)-[:FEEDS]->{1,20}(t)
-  RETURN 'upstream' AS direction, up AS other, length(p) AS hops
-  UNION
-  MATCH p = SHORTEST 1 (t)-[:FEEDS]->{1,20}(down:Table)
-  RETURN 'downstream' AS direction, down AS other, length(p) AS hops
-}
-RETURN direction, hops, other.platform AS platform, other.name AS table
-ORDER BY direction DESC, hops, table
-```
+**[Lineage queries](docs/lineage-queries.md)** answer questions about one table, column or job:
+* **Find a table**: search by name, and see what is in the graph for each platform.
+* **Table lineage**: what feeds a table and what it feeds, at any distance and across platforms.
+* **Column lineage**: where a column's values come from, where they go (for example, how far
+  personal data spreads), and what breaks if the column changes.
+* **Jobs**: what a job reads and writes, which jobs write a table, and how a job's code changed.
+* **Runs**: what actually ran. Failed runs and the tables they leave stale, where a table's current
+  data came from, stale tables, row counts, dbt test results and the slowest jobs.
+* **Governance**: tables with no owner or description, dropped tables that are still used, lineage
+  from jobs that stopped running, and tables with no lineage.
 
-* [docs/lineage-queries.md](docs/lineage-queries.md): search; upstream and downstream; cross-platform
-  paths; column lineage and personal-data propagation; the impact of a column change; job versions;
-  run trees; failed runs and the tables they leave stale; provenance, freshness, row counts, dbt
-  test results; governance checks
-* [docs/gds-impact-analysis.md](docs/gds-impact-analysis.md): blast radius, criticality ranking
-  (PageRank), bottlenecks, single points of failure, rebuild order after an incident, critical path
-  by runtime, lineage islands, how far sensitive columns travel
-* [docs/6-query-tools.md](docs/6-query-tools.md): running them in the Query workbench, parameters, a starter set of saved queries
+**[Impact analysis with Graph Data Science](docs/gds-impact-analysis.md)** scores every table at
+once:
+* which tables would hurt most if they broke (blast radius and criticality)
+* bottlenecks and single points of failure
+* what to rebuild, and in what order, after an incident
+* the slowest chain of jobs behind a report
+* groups of tables with no lineage between them, and how far sensitive columns travel
 
-The example names (`bank-dw`, `dw.marts.mart_customer_360`...) come from the
-[sample events](sample-events/). Every query in the docs runs against them in the test suite.
+[Step 6](docs/6-query-tools.md) shows how to run and save them in the Query workbench, and
+[data-model.md](docs/data-model.md) explains every node, relationship and property. The example
+names in the queries (`bank-dw`, `dw.marts.mart_customer_360`...) come from the
+[sample events](sample-events/), and the test suite runs every query against them.
 
 ## Repository layout
 
 ```
-docs/                       setup steps 1-6, operations, data model, queries, GDS
+docs/                       steps 1-7, data model, lineage queries, GDS impact analysis
 kafka-connect/
   openlineage-sink.cypher   the sink: one Cypher statement for every OpenLineage event type
   register_connector.py     creates or updates the connector (or prints its config)

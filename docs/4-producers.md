@@ -266,7 +266,7 @@ pattern, because Spark has no built-in ClickHouse streaming sink. Three things t
 2. **One run per micro-batch.** Every micro-batch that writes data is a run with its own events. A
    stream with a 15-second trigger produces thousands of runs a day. The lineage edges are merged
    and do not grow, but `Run` and `TableVersion` nodes do. Schedule
-   [`neo4j/maintenance.cypher`](../neo4j/maintenance.cypher) ([operations](operations.md#retention)).
+   [`neo4j/maintenance.cypher`](../neo4j/maintenance.cypher) ([operations](7-operations.md#retention)).
 3. **Naming.** ClickHouse datasets are `clickhouse://<host>:<port>` + `<database>.<table>`, with the
    port taken from the JDBC URL (8123 for HTTP). A client on the native protocol reports 9000. Map
    one to the other with a namespace alias.

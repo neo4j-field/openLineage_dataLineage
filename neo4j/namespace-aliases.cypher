@@ -10,7 +10,7 @@
 //   cypher-shell -a neo4j+s://<neo4j-host>:7687 -d lineage -u <user> -f neo4j/namespace-aliases.cypher
 //
 // Aliases apply to events that arrive afterwards. To re-resolve earlier events, rebuild the graph
-// from the topic (scripts/replay.sh, see docs/operations.md).
+// from the topic (scripts/replay.sh, see docs/7-operations.md).
 //
 // Built in, no alias needed: a Redshift endpoint host
 //   redshift://<cluster>.<id>.<region>.redshift.amazonaws.com:5439  ->  redshift://<cluster>.<region>:5439
