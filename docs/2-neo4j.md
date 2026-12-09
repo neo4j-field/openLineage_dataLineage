@@ -79,9 +79,8 @@ cypher-shell -a neo4j+s://neo4j.internal:7687 -d lineage -u <admin> -f neo4j/nam
 ```
 
 The rows in the file are examples that match the [sample events](../sample-events/). Replace them
-with your own. You usually find the need for an alias after the first producers are connected: the
-[lineage islands](gds-impact-analysis.md#8-lineage-islands-weakly-connected-components) query, or
-listing `Table.namespace` per platform, shows the same database under two names. Aliases apply to
+with your own. You usually find the need for an alias after the first producers are connected:
+listing the `Table.namespace` values per platform shows the same database under two names. Aliases apply to
 events that arrive afterwards. [Replay the topic](7-operations.md#replays-and-changes-to-the-sink)
 to apply them to past events.
 

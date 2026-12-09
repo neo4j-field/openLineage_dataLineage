@@ -16,8 +16,7 @@
 //   redshift://<cluster>.<id>.<region>.redshift.amazonaws.com:5439  ->  redshift://<cluster>.<region>:5439
 //
 // The rows below are EXAMPLES that match the example events in sample-events/. Replace them with
-// your own: find candidates with the "lineage islands" query in docs/gds-impact-analysis.md, or by
-// comparing Table.namespace values per platform.
+// your own: find candidates by comparing Table.namespace values per platform.
 
 // A Redshift cluster reached through an internal DNS name (dbt profiles.yml, some Airflow connections).
 MERGE (a:NamespaceAlias {alias: 'redshift://dw.bank.internal:5439'})

@@ -157,7 +157,7 @@ pip install -r tests/requirements.txt
 export NEO4J_URI=neo4j+s://neo4j.internal:7687 NEO4J_DATABASE=lineagetest
 export NEO4J_USER=lineage_test_runner NEO4J_PASSWORD='<password>'
 cd tests && python -m pytest
-# 86 passed
+# 75 passed
 ```
 
 | File | Checks |

@@ -100,9 +100,6 @@ The repository comes with two sets of ready-to-run Cypher queries.
 once:
 * which tables would hurt most if they broke (blast radius and criticality)
 * bottlenecks and single points of failure
-* what to rebuild, and in what order, after an incident
-* the slowest chain of jobs behind a report
-* groups of tables with no lineage between them, and how far sensitive columns travel
 
 [Step 6](docs/6-query-tools.md) shows how to run and save them in the Query workbench, and
 [data-model.md](docs/data-model.md) explains every node, relationship and property. The example
@@ -205,8 +202,9 @@ event carrying only `dataset` would replace the job's `FEEDS` edges.
 dbt and Airflow SQL report every column edge as `DIRECT`, with no subtype. So
 `md5(national_id) AS national_id_hash` looks like a plain copy, and `masking` is `false`. Spark
 labels aggregations and its `INFLUENCES` edges `DIRECT/IDENTITY`. Do not use lineage alone to prove
-that personal data is masked: combine it with column classification
-([GDS section 9](docs/gds-impact-analysis.md#9-column-level-how-far-does-sensitive-data-travel)).
+that personal data is masked: combine it with column classification. Lineage
+[query 3.2](docs/lineage-queries.md#32-where-does-a-column-go-pii-propagation) shows where a
+personal-data column's values go.
 The SQL step above can also set the subtypes.
 
 ### 3. Jobs that send no events are not in the graph

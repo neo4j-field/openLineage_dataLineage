@@ -78,7 +78,7 @@ Keep the queries the team reruns in the **Saved Cypher** drawer. A good starting
 * Keep path lengths bounded (`{1,10}`, `{1,20}`), as the documented queries do. Unbounded
   patterns on a large lineage graph can return a very large number of paths.
 * GDS projections stay in memory and belong to the user who created them. Drop them when you are
-  done ([GDS section 10](gds-impact-analysis.md#10-clean-up)).
+  done ([GDS section 6](gds-impact-analysis.md#6-clean-up)).
 * The full-text index `lineage_search` finds tables, columns and jobs by part of their name
   ([query 1.1](lineage-queries.md#11-search-by-name-full-text-index)), which helps when you don't
   know a table's exact namespace.
@@ -94,7 +94,7 @@ Desktop connects over Bolt, so your machine must reach port 7687.
 * [lineage-queries.md](lineage-queries.md): upstream and downstream lineage, column lineage and
   personal-data propagation, job versions, run trees, failed runs, freshness, governance checks
 * [gds-impact-analysis.md](gds-impact-analysis.md): blast radius, criticality, bottlenecks, single
-  points of failure, rebuild order after an incident
+  points of failure
 * [data-model.md](data-model.md): what every node, relationship and property means
 
 Next: [step 7, operate the pipeline](7-operations.md).
