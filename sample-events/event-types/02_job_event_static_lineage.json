@@ -1,0 +1,177 @@
+{
+  "eventTime": "2026-12-01T00:05:00.000Z",
+  "producer": "https://example.com/bank/lineage-extractor/1.0",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/JobEvent",
+  "job": {
+    "namespace": "bank-redshift",
+    "name": "sp_refresh_loan_book",
+    "facets": {
+      "jobType": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+        "_schemaURL": "https://openlineage.io/spec/facets/2-0-4/JobTypeJobFacet.json#/$defs/JobTypeJobFacet",
+        "processingType": "BATCH",
+        "integration": "REDSHIFT",
+        "jobType": "STORED_PROCEDURE"
+      },
+      "sql": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+        "_schemaURL": "https://openlineage.io/spec/facets/1-1-0/SQLJobFacet.json#/$defs/SQLJobFacet",
+        "query": "INSERT INTO core.loan_book SELECT a.application_id, a.customer_id, c.segment, a.requested_amount AS principal FROM raw.loan_applications a JOIN raw.customers c ON c.customer_id = a.customer_id WHERE a.status = 'APPROVED'",
+        "dialect": "redshift"
+      },
+      "documentation": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+        "_schemaURL": "https://openlineage.io/spec/facets/1-1-0/DocumentationJobFacet.json#/$defs/DocumentationJobFacet",
+        "description": "Legacy stored procedure, not instrumented. Lineage declared by a static extractor."
+      }
+    }
+  },
+  "inputs": [
+    {
+      "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+      "name": "dw.raw.loan_applications"
+    },
+    {
+      "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+      "name": "dw.raw.customers"
+    }
+  ],
+  "outputs": [
+    {
+      "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+      "name": "dw.core.loan_book",
+      "facets": {
+        "schema": {
+          "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+          "_schemaURL": "https://openlineage.io/spec/facets/1-2-0/SchemaDatasetFacet.json#/$defs/SchemaDatasetFacet",
+          "fields": [
+            {
+              "name": "application_id",
+              "type": "bigint"
+            },
+            {
+              "name": "customer_id",
+              "type": "bigint"
+            },
+            {
+              "name": "segment",
+              "type": "varchar"
+            },
+            {
+              "name": "principal",
+              "type": "numeric(18,2)"
+            }
+          ]
+        },
+        "columnLineage": {
+          "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+          "_schemaURL": "https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json#/$defs/ColumnLineageDatasetFacet",
+          "fields": {
+            "application_id": {
+              "inputFields": [
+                {
+                  "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+                  "name": "dw.raw.loan_applications",
+                  "field": "application_id",
+                  "transformations": [
+                    {
+                      "type": "DIRECT",
+                      "subtype": "IDENTITY",
+                      "masking": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "customer_id": {
+              "inputFields": [
+                {
+                  "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+                  "name": "dw.raw.loan_applications",
+                  "field": "customer_id",
+                  "transformations": [
+                    {
+                      "type": "DIRECT",
+                      "subtype": "IDENTITY",
+                      "masking": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "segment": {
+              "inputFields": [
+                {
+                  "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+                  "name": "dw.raw.customers",
+                  "field": "segment",
+                  "transformations": [
+                    {
+                      "type": "DIRECT",
+                      "subtype": "IDENTITY",
+                      "masking": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "principal": {
+              "inputFields": [
+                {
+                  "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+                  "name": "dw.raw.loan_applications",
+                  "field": "requested_amount",
+                  "transformations": [
+                    {
+                      "type": "DIRECT",
+                      "subtype": "IDENTITY",
+                      "masking": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "dataset": [
+            {
+              "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+              "name": "dw.raw.loan_applications",
+              "field": "customer_id",
+              "transformations": [
+                {
+                  "type": "INDIRECT",
+                  "subtype": "JOIN",
+                  "masking": false
+                }
+              ]
+            },
+            {
+              "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+              "name": "dw.raw.customers",
+              "field": "customer_id",
+              "transformations": [
+                {
+                  "type": "INDIRECT",
+                  "subtype": "JOIN",
+                  "masking": false
+                }
+              ]
+            },
+            {
+              "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+              "name": "dw.raw.loan_applications",
+              "field": "status",
+              "transformations": [
+                {
+                  "type": "INDIRECT",
+                  "subtype": "FILTER",
+                  "masking": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

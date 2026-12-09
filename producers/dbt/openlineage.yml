@@ -1,0 +1,22 @@
+# OpenLineage transport for dbt-ol (and any openlineage-python job). dbt-ol reads openlineage.yml
+# from the working directory, or the file named in OPENLINEAGE_CONFIG.
+#
+# Keep credentials out of this file. Either set the whole transport from your secret store with
+# environment variables, which take precedence over this file:
+#   OPENLINEAGE__TRANSPORT__TYPE=kafka
+#   OPENLINEAGE__TRANSPORT__TOPIC=openlineage.events
+#   OPENLINEAGE__TRANSPORT__CONFIG='{"bootstrap.servers": "...", "security.protocol": "SASL_SSL", "sasl.mechanism": "SCRAM-SHA-512", "sasl.username": "...", "sasl.password": "..."}'
+# or render this file at deploy time. `config` is passed to the Kafka client (librdkafka) as is.
+transport:
+  type: kafka
+  topic: openlineage.events
+  config:
+    bootstrap.servers: <broker-1:9096,broker-2:9096,broker-3:9096>
+    security.protocol: SASL_SSL
+    sasl.mechanism: SCRAM-SHA-512
+    sasl.username: <user>
+    sasl.password: <password>
+    acks: all
+    message.max.bytes: 5242880
+    compression.type: zstd
+  flush: true

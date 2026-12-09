@@ -1,0 +1,16 @@
+{
+  "eventTime": "2026-12-04T00:00:00.000Z",
+  "producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/DatasetEvent",
+  "dataset": {
+    "namespace": "redshift://bank-dw.ap-southeast-1:5439",
+    "name": "dw.raw.loan_applications_old",
+    "facets": {
+      "lifecycleStateChange": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+        "_schemaURL": "https://openlineage.io/spec/facets/1-0-1/LifecycleStateChangeDatasetFacet.json#/$defs/LifecycleStateChangeDatasetFacet",
+        "lifecycleStateChange": "DROP"
+      }
+    }
+  }
+}

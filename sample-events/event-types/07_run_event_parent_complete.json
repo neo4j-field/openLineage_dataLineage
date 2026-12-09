@@ -1,0 +1,15 @@
+{
+  "eventType": "COMPLETE",
+  "eventTime": "2026-12-02T06:06:00.000Z",
+  "producer": "https://github.com/apache/airflow/tree/providers-openlineage/2.21.2",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent",
+  "run": {
+    "runId": "019ad4a0-0000-7000-8000-000000000001"
+  },
+  "job": {
+    "namespace": "bank-airflow",
+    "name": "loan_daily.dbt_build"
+  },
+  "inputs": [],
+  "outputs": []
+}

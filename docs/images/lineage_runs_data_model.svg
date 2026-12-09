@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9480f"/></marker>
+    <style>
+      .t{font-size:16px;font-weight:700;fill:#1b2430}
+      .p{font-size:12.5px;fill:#3d4652}
+      .e{font-size:12px;font-weight:700;fill:#2b333d}
+      .s{font-size:10.5px;fill:#5b6470}
+      .ce{font-size:12.5px;font-weight:700;fill:#d9480f}
+      .cs{font-size:10.5px;fill:#b3400f}
+      .zh{font-size:17px;font-weight:800;letter-spacing:.5px}
+      .zs{font-size:12px;fill:#4a525c}
+      .badge{font-size:10px;font-weight:700;fill:#2f7d32}
+      .ln{stroke:#5b6470;stroke-width:1.8;fill:none}
+      .cn{stroke:#d9480f;stroke-width:3;fill:none}
+    </style>
+  </defs>
+  <rect width="1400" height="940" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="40" y="46" font-size="24" font-weight="800" fill="#1b2430">Lineage in Neo4j: reference lineage and runs, one graph (OpenLineage model)</text>
+  <text x="40" y="72" font-size="13.5" fill="#4a525c">Same identities (Job, Table) shared by both layers. Runs never copy lineage edges; they point at the versions they used.</text>
+
+  <!-- zones -->
+  <rect x="20" y="100" width="720" height="690" rx="14" fill="#eef4fb" stroke="#c9d9ec"/>
+  <rect x="760" y="100" width="620" height="690" rx="14" fill="#fbf2e8" stroke="#efd6bb"/>
+  <text x="44" y="132" class="zh" fill="#2f5d8f">REFERENCE LINEAGE  (design-time)</text>
+  <text x="44" y="152" class="zs">OpenLineage JobEvent + DatasetEvent (static lineage) · from manifest.json + SQL parsing</text>
+  <text x="44" y="169" class="zs">Small, current, versioned by code change · used by lineage queries, impact analysis, GDS</text>
+  <text x="784" y="132" class="zh" fill="#a85414">RUN LINEAGE  (runtime)</text>
+  <text x="784" y="152" class="zs">OpenLineage RunEvent (START → COMPLETE | FAIL) · from run_results.json or dbt-ol</text>
+  <text x="784" y="169" class="zs">Grows with every run · answers "what actually happened, when, with which data"</text>
+
+  <!-- ===== reference edges ===== -->
+  <!-- Field FEEDS loop -->
+  <path class="ln" d="M120 285 C 95 205, 205 205, 180 285" marker-end="url(#a)"/>
+  <text x="200" y="228" class="e">FEEDS</text>
+  <text x="200" y="243" class="s">{type DIRECT|INDIRECT, subtype, active}</text>
+  <!-- Dataset FEEDS loop -->
+  <path class="ln" stroke-dasharray="6 4" d="M470 285 C 445 205, 555 205, 530 285" marker-end="url(#a)"/>
+  <text x="550" y="228" class="e">FEEDS</text>
+  <text x="550" y="243" class="s">table-level, derived from columns</text>
+  <!-- HAS_FIELD Dataset -> Field -->
+  <line class="ln" x1="375" y1="330" x2="287" y2="330" marker-end="url(#a)"/>
+  <text x="330" y="322" class="e" text-anchor="middle" font-size="11">HAS_COLUMN</text>
+  <!-- INFLUENCES Field -> Dataset -->
+  <line class="ln" x1="285" y1="378" x2="373" y2="378" marker-end="url(#a)"/>
+  <text x="329" y="370" class="e" text-anchor="middle">INFLUENCES</text>
+  <text x="329" y="394" class="s" text-anchor="middle">JOIN, FILTER, …</text>
+  <!-- Dataset -> JobVersion INPUT_TO ; JobVersion -> Dataset OUTPUTS -->
+  <line class="ln" x1="455" y1="415" x2="455" y2="603" marker-end="url(#a)"/>
+  <text x="447" y="500" class="e" text-anchor="end">INPUT_TO</text>
+  <line class="ln" x1="545" y1="605" x2="545" y2="417" marker-end="url(#a)"/>
+  <text x="553" y="500" class="e">OUTPUTS</text>
+  <text x="447" y="516" class="s" text-anchor="end">declared in JobEvent</text>
+  <text x="553" y="516" class="s">declared in JobEvent</text>
+  <!-- Job -> JobVersion -->
+  <line class="ln" x1="285" y1="670" x2="373" y2="670" marker-end="url(#a)"/>
+  <text x="329" y="662" class="e" text-anchor="middle">HAS_VERSION</text>
+
+  <!-- ===== run edges ===== -->
+  <line class="ln" x1="960" y1="605" x2="960" y2="417" marker-end="url(#a)"/>
+  <text x="952" y="500" class="e" text-anchor="end">READ</text>
+  <text x="952" y="515" class="s" text-anchor="end">{rows, dataQuality}</text>
+  <line class="ln" x1="1040" y1="605" x2="1040" y2="417" marker-end="url(#a)"/>
+  <text x="1048" y="500" class="e">WROTE</text>
+  <text x="1048" y="515" class="s">{rowCount, bytes}</text>
+  <path class="ln" d="M1125 650 C 1200 625, 1200 715, 1125 690" marker-end="url(#a)"/>
+  <text x="1200" y="664" class="e">PARENT</text>
+  <text x="1200" y="680" class="s">model run → dbt invocation run</text>
+  <text x="1200" y="694" class="s">(parent run facet)</text>
+
+  <!-- ===== connecting edges (between layers) ===== -->
+  <line x1="750" y1="185" x2="750" y2="780" stroke="#9aa3ad" stroke-dasharray="4 6"/>
+  <line class="cn" x1="875" y1="350" x2="628" y2="350" marker-end="url(#c)"/>
+  <rect x="690" y="324" width="120" height="18" fill="#ffffff" opacity=".9"/>
+  <text x="750" y="338" class="ce" text-anchor="middle">VERSION_OF</text>
+  <text x="750" y="370" class="cs" text-anchor="middle">which state of the table</text>
+  <line class="cn" x1="875" y1="670" x2="628" y2="670" marker-end="url(#c)"/>
+  <rect x="696" y="644" width="108" height="18" fill="#ffffff" opacity=".9"/>
+  <text x="750" y="658" class="ce" text-anchor="middle">EXECUTED</text>
+  <text x="750" y="690" class="cs" text-anchor="middle">which code version ran</text>
+
+  <!-- ===== nodes ===== -->
+  <!-- Field -->
+  <rect x="35" y="285" width="250" height="130" rx="10" fill="#fff" stroke="#3b6ea5" stroke-width="2"/>
+  <text x="50" y="312" class="t">:Column<tspan class="s" font-weight="400"> = OpenLineage Field</tspan></text>
+  <text x="50" y="338" class="p">uid = table uid + column</text>
+  <text x="50" y="360" class="p">name, dataType</text>
+  <text x="50" y="382" class="p">description (schema facet)</text>
+  <!-- Dataset -->
+  <rect x="375" y="285" width="250" height="130" rx="10" fill="#fff" stroke="#3b6ea5" stroke-width="2"/>
+  <text x="390" y="312" class="t">:Table<tspan class="s" font-weight="400"> = OpenLineage Dataset</tspan></text>
+  <text x="390" y="338" class="p">namespace + name (unique)</text>
+  <text x="390" y="360" class="p">schema, documentation facets</text>
+  <text x="390" y="382" class="p">+ :Model :Source :Snapshot labels</text>
+  <!-- Job -->
+  <rect x="35" y="605" width="250" height="130" rx="10" fill="#fff" stroke="#3b6ea5" stroke-width="2"/>
+  <text x="50" y="632" class="t">:Job</text>
+  <text x="50" y="658" class="p">namespace + name (dbt model)</text>
+  <text x="50" y="680" class="p">jobType: DBT, BATCH</text>
+  <text x="50" y="702" class="p">ownership, documentation</text>
+  <!-- JobVersion -->
+  <rect x="375" y="605" width="250" height="130" rx="10" fill="#fff" stroke="#3b6ea5" stroke-width="2"/>
+  <text x="390" y="632" class="t">:JobVersion</text>
+  <text x="390" y="658" class="p">checksum / git SHA</text>
+  <text x="390" y="680" class="p">sql (sourceCode facet)</text>
+  <text x="390" y="702" class="p">valid_from, valid_to</text>
+  <!-- DatasetVersion -->
+  <rect x="875" y="285" width="250" height="130" rx="10" fill="#fff" stroke="#c26a1b" stroke-width="2"/>
+  <text x="890" y="312" class="t">:TableVersion</text>
+  <text x="890" y="338" class="p">version (version facet)</text>
+  <text x="890" y="360" class="p">created_at</text>
+  <text x="890" y="382" class="p">schema as written</text>
+  <!-- Run -->
+  <rect x="875" y="605" width="250" height="130" rx="10" fill="#fff" stroke="#c26a1b" stroke-width="2"/>
+  <text x="890" y="632" class="t">:Run</text>
+  <text x="890" y="658" class="p">runId (UUIDv7)</text>
+  <text x="890" y="680" class="p">state, started_at, ended_at</text>
+  <text x="890" y="702" class="p">nominalTime, errorMessage</text>
+
+  <!-- example strip -->
+  <rect x="784" y="190" width="580" height="74" rx="8" fill="#ffffff" stroke="#efd6bb"/>
+  <text x="798" y="210" class="s" font-weight="700">Example (dbt):</text>
+  <text x="798" y="227" class="s">Run 0193…a1 (COMPLETE, 06:02–06:05) EXECUTED JobVersion mart_sales@checksum 7f3c</text>
+  <text x="798" y="243" class="s">READ stg_orders v412 (written by run 0193…9e) · WROTE mart_sales v87 (1.2M rows)</text>
+  <text x="798" y="259" class="s">PARENT → Run of "dbt build" (invocation_id from run_results.json)</text>
+
+  <!-- footer -->
+  <rect x="20" y="808" width="1360" height="112" rx="12" fill="#f6f7f9" stroke="#e1e4e8"/>
+  <text x="40" y="834" font-size="14" font-weight="800" fill="#1b2430">How the two layers connect</text>
+  <text x="40" y="856" font-size="12.5" fill="#3d4652">1. Shared identity: Job and Table (OpenLineage Dataset) are keyed by OpenLineage namespace + name, so a RunEvent and a JobEvent about the same model land on the same nodes.</text>
+  <text x="40" y="876" font-size="12.5" fill="#3d4652">2. Versions are the hinge: a Run EXECUTED a JobVersion (code) and READ / WROTE TableVersions, each VERSION_OF a reference Table. Lineage edges are never duplicated per run.</text>
+  <text x="40" y="896" font-size="12.5" fill="#3d4652">3. Query by layer: impact analysis and GDS use the reference FEEDS edges; run questions (what failed, stale data, real durations) walk Run → versions → Table.</text>
+  <line x1="330" y1="830" x2="370" y2="830" class="ln" marker-end="url(#a)"/><text x="378" y="834" class="s">within a layer</text>
+  <line x1="480" y1="830" x2="520" y2="830" class="cn" marker-end="url(#c)"/><text x="528" y="834" class="s">connects the layers</text>
+  <line x1="650" y1="830" x2="690" y2="830" class="ln" stroke-dasharray="6 4"/><text x="698" y="834" class="s">derived edge</text>
+  
+</svg>

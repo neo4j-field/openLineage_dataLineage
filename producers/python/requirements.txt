@@ -1,0 +1,4 @@
+# Custom Python jobs that report OpenLineage events (lineage.py and the examples).
+# The [kafka] extra installs confluent-kafka for the Kafka transport.
+openlineage-python[kafka]==1.55.0
+psycopg2-binary==2.9.13       # Redshift connection in ingest_core_banking.py

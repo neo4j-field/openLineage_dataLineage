@@ -1,0 +1,31 @@
+{
+  "eventType": "START",
+  "eventTime": "2026-12-02T06:00:00.000Z",
+  "producer": "https://github.com/apache/airflow/tree/providers-openlineage/2.21.2",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent",
+  "run": {
+    "runId": "019ad4a0-0000-7000-8000-000000000001",
+    "facets": {
+      "nominalTime": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+        "_schemaURL": "https://openlineage.io/spec/facets/1-0-1/NominalTimeRunFacet.json#/$defs/NominalTimeRunFacet",
+        "nominalStartTime": "2026-12-02T06:00:00.000Z"
+      }
+    }
+  },
+  "job": {
+    "namespace": "bank-airflow",
+    "name": "loan_daily.dbt_build",
+    "facets": {
+      "jobType": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+        "_schemaURL": "https://openlineage.io/spec/facets/2-0-4/JobTypeJobFacet.json#/$defs/JobTypeJobFacet",
+        "processingType": "BATCH",
+        "integration": "AIRFLOW",
+        "jobType": "TASK"
+      }
+    }
+  },
+  "inputs": [],
+  "outputs": []
+}

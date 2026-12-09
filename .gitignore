@@ -1,0 +1,26 @@
+# Secrets: never commit credentials, client configs with passwords, or keystores
+.env
+*.env
+secrets/
+*.jks
+*.p12
+*.pem
+*.key
+client.properties
+*-client.properties
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

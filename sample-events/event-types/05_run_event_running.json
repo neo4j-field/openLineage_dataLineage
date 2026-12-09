@@ -1,0 +1,91 @@
+{
+  "eventType": "RUNNING",
+  "eventTime": "2026-12-02T06:03:00.000Z",
+  "producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/integration/dbt",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent",
+  "run": {
+    "runId": "019ad4a0-0000-7000-8000-000000000002",
+    "facets": {
+      "parent": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/integration/dbt",
+        "_schemaURL": "https://openlineage.io/spec/facets/1-2-0/ParentRunFacet.json#/$defs/ParentRunFacet",
+        "run": {
+          "runId": "019ad4a0-0000-7000-8000-000000000001"
+        },
+        "job": {
+          "namespace": "bank-airflow",
+          "name": "loan_daily.dbt_build"
+        },
+        "root": {
+          "run": {
+            "runId": "019ad4a0-0000-7000-8000-000000000001"
+          },
+          "job": {
+            "namespace": "bank-airflow",
+            "name": "loan_daily.dbt_build"
+          }
+        }
+      }
+    }
+  },
+  "job": {
+    "namespace": "bank-dbt",
+    "name": "bank_warehouse.mart_loan_risk",
+    "facets": {
+      "jobType": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+        "_schemaURL": "https://openlineage.io/spec/facets/2-0-4/JobTypeJobFacet.json#/$defs/JobTypeJobFacet",
+        "processingType": "BATCH",
+        "integration": "DBT",
+        "jobType": "MODEL"
+      },
+      "sql": {
+        "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/integration/dbt",
+        "_schemaURL": "https://openlineage.io/spec/facets/1-1-0/SQLJobFacet.json#/$defs/SQLJobFacet",
+        "query": "select b.application_id, b.customer_id, b.segment, b.principal, case when b.principal > 500000 then 'HIGH' else 'STANDARD' end as risk_band from dw.core.loan_book b",
+        "dialect": "redshift"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "namespace": "redshift://bank-dw.c1a2b3c4d5e6.ap-southeast-1.redshift.amazonaws.com:5439",
+      "name": "dw.core.loan_book"
+    }
+  ],
+  "outputs": [
+    {
+      "namespace": "redshift://bank-dw.c1a2b3c4d5e6.ap-southeast-1.redshift.amazonaws.com:5439",
+      "name": "dw.marts.mart_loan_risk",
+      "facets": {
+        "schema": {
+          "_producer": "https://github.com/OpenLineage/OpenLineage/tree/1.55.0/client/python",
+          "_schemaURL": "https://openlineage.io/spec/facets/1-2-0/SchemaDatasetFacet.json#/$defs/SchemaDatasetFacet",
+          "fields": [
+            {
+              "name": "application_id",
+              "type": "bigint"
+            },
+            {
+              "name": "customer_id",
+              "type": "bigint"
+            },
+            {
+              "name": "segment",
+              "type": "varchar"
+            },
+            {
+              "name": "principal",
+              "type": "numeric(18,2)"
+            },
+            {
+              "name": "risk_band",
+              "type": "varchar",
+              "description": "HIGH above 500k principal"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

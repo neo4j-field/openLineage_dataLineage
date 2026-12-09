@@ -1,0 +1,19 @@
+# dbt profile for Redshift, as used with dbt-ol (pip install dbt-redshift openlineage-dbt).
+#
+# dbt-ol names every dataset redshift://<host>:<port>, with the host exactly as written below.
+# The Neo4j sink rewrites the endpoint form <cluster>.<id>.<region>.redshift.amazonaws.com to the
+# OpenLineage spec form redshift://<cluster>.<region>:5439, so dbt's tables are the same nodes as
+# the ones Airflow and Spark report. If you connect through a private DNS name or a CNAME instead,
+# add it to neo4j/namespace-aliases.cypher. See docs/4-producers.md#dbt.
+bank_warehouse:
+  target: prod
+  outputs:
+    prod:
+      type: redshift
+      host: bank-dw.c1a2b3c4d5e6.ap-southeast-1.redshift.amazonaws.com
+      port: 5439
+      user: "{{ env_var('REDSHIFT_USER') }}"
+      password: "{{ env_var('REDSHIFT_PASSWORD') }}"
+      dbname: dw
+      schema: staging
+      threads: 8
