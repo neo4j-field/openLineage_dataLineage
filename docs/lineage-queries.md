@@ -187,8 +187,8 @@ ORDER BY hops, table
 These dependencies do not copy a value into a column, so they live on
 `(:Column)-[:INFLUENCES]->(:Table)`. Only producers that send dataset-level column lineage create
 these edges: Spark and hand-written events do; dbt-ol and Airflow SQL lineage do not. For dbt and
-Airflow SQL tables this query returns nothing unless the events are enriched from their SQL (see
-[limitations](../README.md#1-limitation-of-kafka-connect-it-cannot-parse-sql)).
+Airflow SQL tables this query returns nothing unless a Python or Spark job adds them from the SQL
+(see [limitations](../README.md#1-limitation-of-kafka-connect-it-cannot-parse-sql)).
 
 ```cypher
 WITH 'redshift://bank-dw.ap-southeast-1:5439' AS ns, 'dw.core.loan_book' AS name

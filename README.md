@@ -167,18 +167,19 @@ returns nothing for them, and the
 misses JOIN and filter columns that are not also selected. Table-level lineage and the GDS impact
 analysis are not affected. Spark jobs already send these edges.
 
-**To overcome it**, add a step between Kafka and Kafka Connect that parses the SQL:
+**To overcome it**, replace Kafka Connect with a Python or Spark job that parses the SQL and
+writes to Neo4j itself:
 
 ```
-producers ──► openlineage.events ──► SQL step (Python or Spark) ──► openlineage.events.enriched ──► Kafka Connect ──► Neo4j
+producers ──► openlineage.events ──► Python or Spark job (parses the SQL, runs the sink Cypher) ──► Neo4j
 ```
 
-Run it as Python code (an AWS Lambda function triggered by the topic, or any Python Kafka consumer)
-or as a Spark Structured Streaming job (without the OpenLineage listener, so that it does not report
-lineage about itself). For each event, the step:
+Run it as Python code (a Kafka consumer using the Neo4j Python driver) or as a Spark Structured
+Streaming job that reads the topic (without the OpenLineage listener, so that it does not report
+lineage about itself). For each event, the job:
 
 1. Looks for outputs whose column lineage has no `dataset` entries, in jobs that have a `sql` facet.
-   Other events pass through unchanged.
+   Other events are written as they are.
 2. Parses the SQL in the Redshift dialect with a parser that resolves table aliases and CTEs, such
    as [sqlglot](https://github.com/tobymao/sqlglot).
 3. Collects the columns used in JOIN, WHERE, GROUP BY, HAVING, ORDER BY, window and CASE clauses,
@@ -189,13 +190,23 @@ lineage about itself). For each event, the step:
    {"namespace": "redshift://bank-dw.ap-southeast-1:5439", "name": "dw.raw.accounts", "field": "status",
     "transformations": [{"type": "INDIRECT", "subtype": "FILTER"}]}
    ```
-5. Publishes the event to the enriched topic with its original Kafka key, so that each job's events
-   stay in order. If the SQL does not parse, it publishes the event unchanged.
+5. Writes the event to Neo4j with the same
+   [`openlineage-sink.cypher`](kafka-connect/openlineage-sink.cypher), with the event bound to
+   `__value` as the connector does it (see `connector_statement` in
+   [`tests/conftest.py`](tests/conftest.py)). If the SQL does not parse, it writes the event
+   unchanged.
 
-Then point the connector at the enriched topic (`OPENLINEAGE_TOPIC` in
-[`register_connector.py`](kafka-connect/register_connector.py)). The producers, the sink Cypher and
-the queries do not change. Change the original event rather than sending a second one: a second
-event carrying only `dataset` would replace the job's `FEEDS` edges.
+The job also takes over what Kafka Connect did:
+* **Order and offsets.** Write each Kafka partition's events in offset order. In Python, commit the
+  offsets only after Neo4j has committed the write; in Spark, the checkpoint does this. The sink is
+  idempotent, so an event written twice after a restart gives the same graph.
+* **Errors.** Retry transient Neo4j errors (a cluster leader switch, a deadlock), and send records
+  that are not valid JSON to `openlineage.events.dlq`.
+* **Kafka access.** The job's principal needs the access that [step 1](docs/1-kafka.md) gives the
+  Kafka Connect workers.
+
+Step 3 (Kafka Connect) is then not needed. The producers, the sink Cypher, the graph and the
+queries do not change.
 
 ### 2. Jobs that send no events are not in the graph
 
