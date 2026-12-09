@@ -35,7 +35,7 @@ Connector for Kafka runs for every event.
 |---|---|---|
 | `(:Table)-[:HAS_COLUMN]->(:Column)` | the table's columns | |
 | `(:Column)-[:FEEDS]->(:Column)` | column lineage: the target column is computed from the source column | `job`, `type` (`DIRECT`/`INDIRECT`), `subtype` (`IDENTITY`, `TRANSFORMATION`, `AGGREGATION`...), `subtypes`, `masking`, `jobVersion` |
-| `(:Column)-[:INFLUENCES]->(:Table)` | dataset-level dependency: the column decides which rows the table gets (JOIN, FILTER, GROUP BY, SORT...). Not sent by dbt-ol or Airflow SQL lineage ([limitation](limitations.md#1-join-filter-and-group-by-columns-no-influences-edges)) | `job`, `type`, `subtypes`, `masking` |
+| `(:Column)-[:INFLUENCES]->(:Table)` | dataset-level dependency: the column decides which rows the table gets (JOIN, FILTER, GROUP BY, SORT...). Not sent by dbt-ol or Airflow SQL lineage ([limitation](../README.md#1-limitation-of-kafka-connect-it-cannot-parse-sql)) | `job`, `type`, `subtypes`, `masking` |
 | `(:Table)-[:FEEDS]->(:Table)` | derived table lineage: one edge per input, output and job, for the job's **current** version | `job`, `jobVersion`, `first_seen`, `last_seen` |
 | `(:Job)-[:HAS_VERSION]->(:JobVersion)` | the job's code versions | |
 | `(:Table)-[:INPUT_TO]->(:JobVersion)` and `(:JobVersion)-[:OUTPUTS]->(:Table)` | what each version reads and writes (all versions, so history is kept) | `first_seen`, `last_seen` |

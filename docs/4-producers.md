@@ -16,8 +16,8 @@ the [sample events](../sample-events/) and `tests/test_sink.py`.
 * [Python jobs](#python-jobs)
 * [Redshift and ClickHouse: what changes](#redshift-and-clickhouse-what-changes)
 
-What the integrations do not report (JOIN and filter columns, transformation types, some row
-counts) is collected in [limitations.md](limitations.md).
+What the integrations do not report (JOIN and filter columns, transformation types) is
+summarized under [Limitations](../README.md#limitations) in the README.
 
 ---
 
@@ -131,7 +131,7 @@ python -m venv /opt/jobs-venv
 * `AIRFLOW__OPENLINEAGE__DISABLED=true`: the kill switch
 
 **Observed in testing:** SQL column lineage has no transformation types, and no JOIN or filter
-columns ([limitations](limitations.md#1-join-filter-and-group-by-columns-no-influences-edges)).
+columns ([limitations](../README.md#1-limitation-of-kafka-connect-it-cannot-parse-sql)).
 `nominalTime` is only sent for scheduled DAG runs, not for manually triggered ones.
 
 ---
@@ -190,7 +190,7 @@ names too.
 **Observed in testing:**
 * Column lineage has no transformation types. `md5(national_id) as national_id_hash` is reported
   as a plain `DIRECT` edge, so `masking` is `false`, and there are no JOIN or filter columns
-  ([limitations](limitations.md)).
+  ([limitations](../README.md#limitations)).
 * The invocation job follows the parent's namespace. With a parent set, dbt-ol puts its invocation
   job (`dbt-run-<project>`) in the **parent's** namespace (`bank-airflow`), not
   `OPENLINEAGE_NAMESPACE`. The model jobs stay in `bank-dbt`.
@@ -247,7 +247,7 @@ it on `/`.
 * inputs and outputs for JDBC (Redshift, ClickHouse...), Kafka, S3 files, Hive, Iceberg, Delta and
   more, with schemas and column lineage
 * with `datasetLineageEnabled`, the columns used in joins, filters and GROUP BYs as
-  `INFLUENCES` edges. Their subtypes are not reliable ([limitations](limitations.md#2-transformation-types-are-missing-or-coarse)).
+  `INFLUENCES` edges. Their subtypes are not reliable ([limitations](../README.md#2-column-transformations-are-not-classified)).
 
 ### Streaming into ClickHouse
 

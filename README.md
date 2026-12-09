@@ -45,8 +45,8 @@ result.
 
 Then:
 * [operations.md](docs/operations.md): monitoring, errors and the DLQ, replays, retention, upgrades
-* [limitations.md](docs/limitations.md): what the integrations do not report, and how to close the
-  JOIN/FILTER column gap with an enrichment step (AWS Lambda or Spark Structured Streaming)
+* [Limitations](#limitations), at the end of this page: what is not captured, and how to work
+  around it
 
 **You need:**
 
@@ -115,29 +115,10 @@ ORDER BY direction DESC, hops, table
 The example names (`bank-dw`, `dw.marts.mart_customer_360`...) come from the
 [sample events](sample-events/). Every query in the docs runs against them in the test suite.
 
-## Redshift and ClickHouse
-
-None needs a different pipeline:
-
-1. **dbt on Redshift.** dbt-ol names Redshift tables after the endpoint host in `profiles.yml`
-   (`redshift://bank-dw.c1a2b3c4d5e6.ap-southeast-1.redshift.amazonaws.com:5439`). Airflow, Spark and
-   the OpenLineage spec use `redshift://bank-dw.ap-southeast-1:5439`. The sink rewrites the endpoint
-   form automatically and lower-cases Redshift names, so dbt lineage connects to everything else.
-2. **Spark streaming into ClickHouse.** Writing with `foreachBatch` + JDBC splits the lineage in
-   two. The streaming job declares its end-to-end lineage with a JobEvent, which restores
-   Kafka → ClickHouse ([details](docs/4-producers.md#streaming-into-clickhouse)).
-3. **Streaming run volume.** Spark reports one run per micro-batch.
-   [`neo4j/maintenance.cypher`](neo4j/maintenance.cypher) caps run history.
-
-**Main limitation:** dbt-ol and Airflow's SQL lineage do not report the columns used in JOINs,
-WHERE filters and GROUP BYs, so dbt models and Airflow SQL tasks get no
-`(:Column)-[:INFLUENCES]->(:Table)` edges. An enrichment step between Kafka and the sink can add
-them from the SQL the events already carry ([details](docs/limitations.md)).
-
 ## Repository layout
 
 ```
-docs/                       setup steps 1-6, operations, limitations, data model, queries, GDS
+docs/                       setup steps 1-6, operations, data model, queries, GDS
 kafka-connect/
   openlineage-sink.cypher   the sink: one Cypher statement for every OpenLineage event type
   register_connector.py     creates or updates the connector (or prints its config)
@@ -176,3 +157,67 @@ tests/                      pytest suite: sink behaviour, spec validation, every
 
 All data in this repository is synthetic. Table names, customers, hosts and accounts are invented.
 The files contain placeholders where your environment's values and secrets go.
+
+## Limitations
+
+Observed with the versions above.
+
+### 1. Limitation of Kafka Connect: it cannot parse SQL
+
+Kafka Connect loads each OpenLineage event as it is. It cannot parse SQL.
+
+That matters for dbt models and Airflow SQL tasks. Their events say which input columns each output
+column is computed from (`FEEDS` edges). They do not list the columns the query uses to choose
+rows: JOIN keys, WHERE filters and GROUP BY keys. Those columns are only in the SQL text the events
+carry, so these jobs get no `(:Column)-[:INFLUENCES]->(:Table)` edges. As a result,
+[query 3.3](docs/lineage-queries.md#33-columns-that-decide-which-rows-a-table-gets-join-filter-group-by)
+returns nothing for them, and the
+[column change impact (3.4)](docs/lineage-queries.md#34-impact-of-changing-or-dropping-a-column)
+misses JOIN and filter columns that are not also selected. Table-level lineage and the GDS impact
+analysis are not affected. Spark jobs already send these edges.
+
+**To overcome it**, add a step between Kafka and Kafka Connect that parses the SQL:
+
+```
+producers ──► openlineage.events ──► SQL step (Python or Spark) ──► openlineage.events.enriched ──► Kafka Connect ──► Neo4j
+```
+
+Run it as Python code (an AWS Lambda function triggered by the topic, or any Python Kafka consumer)
+or as a Spark Structured Streaming job (without the OpenLineage listener, so that it does not report
+lineage about itself). For each event, the step:
+
+1. Looks for outputs whose column lineage has no `dataset` entries, in jobs that have a `sql` facet.
+   Other events pass through unchanged.
+2. Parses the SQL in the Redshift dialect with a parser that resolves table aliases and CTEs, such
+   as [sqlglot](https://github.com/tobymao/sqlglot).
+3. Collects the columns used in JOIN, WHERE, GROUP BY, HAVING, ORDER BY, window and CASE clauses,
+   and matches each one's table to an entry in the event's `inputs`, so that the names are exactly
+   the ones the producer used.
+4. Adds those columns to the output's `columnLineage.dataset`, and leaves `fields` alone:
+   ```json
+   {"namespace": "redshift://bank-dw.ap-southeast-1:5439", "name": "dw.raw.accounts", "field": "status",
+    "transformations": [{"type": "INDIRECT", "subtype": "FILTER"}]}
+   ```
+5. Publishes the event to the enriched topic with its original Kafka key, so that each job's events
+   stay in order. If the SQL does not parse, it publishes the event unchanged.
+
+Then point the connector at the enriched topic (`OPENLINEAGE_TOPIC` in
+[`register_connector.py`](kafka-connect/register_connector.py)). The producers, the sink Cypher and
+the queries do not change. Change the original event rather than sending a second one: a second
+event carrying only `dataset` would replace the job's `FEEDS` edges.
+
+### 2. Column transformations are not classified
+
+dbt and Airflow SQL report every column edge as `DIRECT`, with no subtype. So
+`md5(national_id) AS national_id_hash` looks like a plain copy, and `masking` is `false`. Spark
+labels aggregations and its `INFLUENCES` edges `DIRECT/IDENTITY`. Do not use lineage alone to prove
+that personal data is masked: combine it with column classification
+([GDS section 9](docs/gds-impact-analysis.md#9-column-level-how-far-does-sensitive-data-travel)).
+The SQL step above can also set the subtypes.
+
+### 3. Jobs that send no events are not in the graph
+
+The graph only has jobs that send OpenLineage events. Airflow's generic operators (`BashOperator`,
+`PythonOperator`...) report the task but no datasets. Either the job they run sends its own events
+with the [Python helper](producers/python/), or the task declares `inlets` and `outlets`
+([details](docs/4-producers.md#airflow)).

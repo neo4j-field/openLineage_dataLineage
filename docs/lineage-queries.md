@@ -173,7 +173,7 @@ ORDER BY size(columns) DESC
 
 Every column computed from `national_id`, and whether any step masks it. In the sample, dbt hashes
 the column with `md5()`, but dbt-ol does not report transformation subtypes, so `masked` is `false`
-([limitations](limitations.md#2-transformation-types-are-missing-or-coarse)).
+([limitations](../README.md#2-column-transformations-are-not-classified)).
 
 ```cypher
 WITH 'redshift://bank-dw.ap-southeast-1:5439' AS ns, 'dw.raw.customers' AS tbl, 'national_id' AS col
@@ -191,7 +191,7 @@ These dependencies do not copy a value into a column, so they live on
 `(:Column)-[:INFLUENCES]->(:Table)`. Only producers that send dataset-level column lineage create
 these edges: Spark and hand-written events do; dbt-ol and Airflow SQL lineage do not. For dbt and
 Airflow SQL tables this query returns nothing unless the events are enriched from their SQL (see
-[limitations](limitations.md#1-join-filter-and-group-by-columns-no-influences-edges)).
+[limitations](../README.md#1-limitation-of-kafka-connect-it-cannot-parse-sql)).
 
 ```cypher
 WITH 'redshift://bank-dw.ap-southeast-1:5439' AS ns, 'dw.core.loan_book' AS name
