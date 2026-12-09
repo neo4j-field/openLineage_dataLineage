@@ -34,14 +34,14 @@ flowchart LR
 Follow the steps in order. Each page lists what to run, the files it uses, and how to check the
 result.
 
-| Step | | Who |
-|---|---|---|
-| 1 | [Kafka: topics, ACLs, client security](docs/1-kafka.md) | Kafka team |
-| 2 | [Neo4j: database, roles, schema, GDS](docs/2-neo4j.md) | Neo4j DBA |
-| 3 | [Kafka Connect: install the connector and register the sink](docs/3-kafka-connect.md) | Kafka / platform team |
-| 4 | [Producers: Airflow, dbt, Spark, Python jobs](docs/4-producers.md) | data engineering |
-| 5 | [Verify: send sample events end to end, run the tests](docs/5-verify.md) | platform team |
-| 6 | [Query: the Enterprise Studio Query workbench](docs/6-query-tools.md) | everyone |
+| Step | |
+|---|---|
+| 1 | [Kafka: topics, ACLs, client security](docs/1-kafka.md) |
+| 2 | [Neo4j: database, roles, schema, GDS](docs/2-neo4j.md) |
+| 3 | [Kafka Connect: install the connector and register the sink](docs/3-kafka-connect.md) |
+| 4 | [Producers: Airflow, dbt, Spark, Python jobs](docs/4-producers.md) |
+| 5 | [Verify: send sample events end to end, run the tests](docs/5-verify.md) |
+| 6 | [Query: the Enterprise Studio Query workbench](docs/6-query-tools.md) |
 
 Then:
 * [operations.md](docs/operations.md): monitoring, errors and the DLQ, replays, retention, upgrades
