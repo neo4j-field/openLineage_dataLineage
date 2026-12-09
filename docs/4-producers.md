@@ -188,9 +188,7 @@ Redshift folds unquoted names to lower case, so the sink lower-cases Redshift ta
 names too.
 
 **Observed in testing:**
-* Column lineage has no transformation types. `md5(national_id) as national_id_hash` is reported
-  as a plain `DIRECT` edge, so `masking` is `false`, and there are no JOIN or filter columns
-  ([limitations](../README.md#limitations)).
+* Column lineage has no JOIN or filter columns ([limitations](../README.md#limitations)).
 * The invocation job follows the parent's namespace. With a parent set, dbt-ol puts its invocation
   job (`dbt-run-<project>`) in the **parent's** namespace (`bank-airflow`), not
   `OPENLINEAGE_NAMESPACE`. The model jobs stay in `bank-dbt`.
@@ -247,7 +245,7 @@ it on `/`.
 * inputs and outputs for JDBC (Redshift, ClickHouse...), Kafka, S3 files, Hive, Iceberg, Delta and
   more, with schemas and column lineage
 * with `datasetLineageEnabled`, the columns used in joins, filters and GROUP BYs as
-  `INFLUENCES` edges. Their subtypes are not reliable ([limitations](../README.md#2-column-transformations-are-not-classified)).
+  `INFLUENCES` edges. Their subtypes are not reliable: Spark labels them `DIRECT/IDENTITY`.
 
 ### Streaming into ClickHouse
 

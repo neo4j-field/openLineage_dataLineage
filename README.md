@@ -88,8 +88,8 @@ The repository comes with two sets of ready-to-run Cypher queries.
 **[Lineage queries](docs/lineage-queries.md)** answer questions about one table, column or job:
 * **Find a table**: search by name, and see what is in the graph for each platform.
 * **Table lineage**: what feeds a table and what it feeds, at any distance and across platforms.
-* **Column lineage**: where a column's values come from, where they go (for example, how far
-  personal data spreads), and what breaks if the column changes.
+* **Column lineage**: where a column's values come from, where they go, and what breaks if the
+  column changes.
 * **Jobs**: what a job reads and writes, which jobs write a table, and how a job's code changed.
 * **Runs**: what actually ran. Failed runs and the tables they leave stale, where a table's current
   data came from, stale tables, row counts, dbt test results and the slowest jobs.
@@ -197,17 +197,7 @@ Then point the connector at the enriched topic (`OPENLINEAGE_TOPIC` in
 the queries do not change. Change the original event rather than sending a second one: a second
 event carrying only `dataset` would replace the job's `FEEDS` edges.
 
-### 2. Column transformations are not classified
-
-dbt and Airflow SQL report every column edge as `DIRECT`, with no subtype. So
-`md5(national_id) AS national_id_hash` looks like a plain copy, and `masking` is `false`. Spark
-labels aggregations and its `INFLUENCES` edges `DIRECT/IDENTITY`. Do not use lineage alone to prove
-that personal data is masked: combine it with column classification. Lineage
-[query 3.2](docs/lineage-queries.md#32-where-does-a-column-go-pii-propagation) shows where a
-personal-data column's values go.
-The SQL step above can also set the subtypes.
-
-### 3. Jobs that send no events are not in the graph
+### 2. Jobs that send no events are not in the graph
 
 The graph only has jobs that send OpenLineage events. Airflow's generic operators (`BashOperator`,
 `PythonOperator`...) report the task but no datasets. Either the job they run sends its own events

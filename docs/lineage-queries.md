@@ -169,18 +169,15 @@ RETURN [n IN nodes(p) | n.table + '.' + n.name] AS columns,
 ORDER BY size(columns) DESC
 ```
 
-### 3.2 Where does a column go? (PII propagation)
+### 3.2 Where does a column go?
 
-Every column computed from `national_id`, and whether any step masks it. In the sample, dbt hashes
-the column with `md5()`, but dbt-ol does not report transformation subtypes, so `masked` is `false`
-([limitations](../README.md#2-column-transformations-are-not-classified)).
+Every column computed from `national_id`, at any distance, with the jobs in between.
 
 ```cypher
 WITH 'redshift://bank-dw.ap-southeast-1:5439' AS ns, 'dw.raw.customers' AS tbl, 'national_id' AS col
 MATCH (c:Column {namespace: ns, table: tbl, name: col})
 MATCH p = (c)-[:FEEDS]->{1,20}(target:Column)
 RETURN target.table AS table, target.name AS column, length(p) AS hops,
-       any(r IN relationships(p) WHERE r.masking) AS masked,
        [r IN relationships(p) | split(r.job, '/')[1]] AS jobs
 ORDER BY hops, table
 ```

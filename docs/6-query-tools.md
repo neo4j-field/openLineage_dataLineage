@@ -65,7 +65,7 @@ Keep the queries the team reruns in the **Saved Cypher** drawer. A good starting
 |---|---|
 | What is upstream and downstream of this table? | [2.2](lineage-queries.md#22-everything-upstream-and-downstream-at-any-distance), or the graph query above |
 | Which jobs sit between this table and its sources? | [2.4](lineage-queries.md#24-upstream-with-the-jobs-as-nodes) |
-| Where does this column go (personal data)? | [3.2](lineage-queries.md#32-where-does-a-column-go-pii-propagation) |
+| Where does this column go? | [3.2](lineage-queries.md#32-where-does-a-column-go) |
 | What breaks if I change or drop this column? | [3.4](lineage-queries.md#34-impact-of-changing-or-dropping-a-column) |
 | Who writes this table? | [4.2](lineage-queries.md#42-who-writes-a-table) |
 | Which runs failed, and which tables are stale because of them? | [5.2](lineage-queries.md#52-failed-runs-and-the-tables-they-leave-stale) |
@@ -91,8 +91,8 @@ Desktop connects over Bolt, so your machine must reach port 7687.
 
 ## What next
 
-* [lineage-queries.md](lineage-queries.md): upstream and downstream lineage, column lineage and
-  personal-data propagation, job versions, run trees, failed runs, freshness, governance checks
+* [lineage-queries.md](lineage-queries.md): upstream and downstream lineage, column lineage, job
+  versions, run trees, failed runs, freshness, governance checks
 * [gds-impact-analysis.md](gds-impact-analysis.md): blast radius, criticality, bottlenecks, single
   points of failure
 * [data-model.md](data-model.md): what every node, relationship and property means
